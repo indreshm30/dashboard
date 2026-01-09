@@ -1,0 +1,26 @@
+import { useState } from 'react'
+import Login from './pages/Login'
+import Dashboard from './pages/Dashboard'
+import AddEmployee from './pages/AddEmployee'
+import BulkUpload from './pages/BulkUpload'
+import { BrowserRouter,Routes,Route } from "react-router";
+import './App.css'
+
+function App() {
+   
+
+  return (
+    <>
+    <BrowserRouter>
+    <Routes>
+      <Route path="/" element={<Login />} />
+      <Route path="/dashboard/:manager_id" element={<Dashboard />} />
+      <Route path="/add-employee/:manager_id" element={<AddEmployee />} />
+      <Route path="/bulk-upload" element={<BulkUpload />} />
+    </Routes>
+       </BrowserRouter>
+    </>
+  )
+}
+
+export default App

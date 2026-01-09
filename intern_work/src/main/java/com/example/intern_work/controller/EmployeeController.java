@@ -1,0 +1,33 @@
+package com.example.intern_work.controller;
+
+import com.example.intern_work.entity.Employee;
+import com.example.intern_work.service.EmployeeService;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/employees")
+public class EmployeeController {
+
+  private final EmployeeService service;
+
+  public EmployeeController(EmployeeService service) {
+    this.service = service;
+  }
+
+  @GetMapping
+  public List<Employee> getAll() {
+    return service.getAll();
+  }
+
+  @GetMapping("/{id}")
+  public Employee getById(@PathVariable Integer id) {
+    return service.getById(id);
+  }
+
+  @PostMapping
+  public Employee create(@RequestBody Employee e) {
+    return service.create(e);
+  }
+}

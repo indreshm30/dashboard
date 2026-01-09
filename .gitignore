@@ -1,0 +1,12 @@
+# Ignore all SQL, PDF, and ZIP files (anywhere in the repo)
+*.sql
+*.pdf
+*.zip
+
+# Optional: ignore common compressed variants too
+*.zip.*
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
