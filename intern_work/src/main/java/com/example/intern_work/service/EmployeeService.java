@@ -5,6 +5,7 @@ import com.example.intern_work.exception.ResourceNotFoundException;
 import com.example.intern_work.repo.*;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -16,9 +17,9 @@ public class EmployeeService {
   private final ProjectRepository projectRepo;
 
   public EmployeeService(EmployeeRepository employeeRepo,
-      DepartmentRepository departmentRepo,
-      ProjectRepository projectRepo,
-      ManagerRepository managerRepo) {
+                         DepartmentRepository departmentRepo,
+                         ProjectRepository projectRepo,
+                         ManagerRepository managerRepo) {
     this.employeeRepo = employeeRepo;
     this.departmentRepo = departmentRepo;
     this.projectRepo = projectRepo;
@@ -29,8 +30,18 @@ public class EmployeeService {
     return employeeRepo.findAll();
   }
 
+  // Bulk create: reuse create(e) so validations + FK lookups are applied
+  public List<Employee> createEmployees(List<Employee> employees) {
+    List<Employee> saved = new ArrayList<>();
+    for (Employee e : employees) {
+      saved.add(create(e));
+    }
+    return saved;
+  }
+
   public Employee getById(Integer id) {
-    return employeeRepo.findById(id).orElseThrow(() -> new ResourceNotFoundException("Employee not found: " + id));
+    return employeeRepo.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Employee not found: " + id));
   }
 
   public Employee create(Employee e) {
@@ -49,14 +60,15 @@ public class EmployeeService {
         .orElseThrow(() -> new ResourceNotFoundException(
             "Manager not found: " + e.getManager().getManagerId()));
 
-    e.setManager(mgr);
-
     Department dept = departmentRepo.findById(e.getDepartment().getDeptId())
-        .orElseThrow(() -> new ResourceNotFoundException("Department not found: " + e.getDepartment().getDeptId()));
+        .orElseThrow(() -> new ResourceNotFoundException(
+            "Department not found: " + e.getDepartment().getDeptId()));
 
     Project proj = projectRepo.findById(e.getProject().getProjectId())
-        .orElseThrow(() -> new ResourceNotFoundException("Project not found: " + e.getProject().getProjectId()));
+        .orElseThrow(() -> new ResourceNotFoundException(
+            "Project not found: " + e.getProject().getProjectId()));
 
+    e.setManager(mgr);
     e.setDepartment(dept);
     e.setProject(proj);
 

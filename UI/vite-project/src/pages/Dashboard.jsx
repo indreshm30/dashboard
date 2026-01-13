@@ -5,7 +5,8 @@ import { Users, TrendingUp, ChartColumn, LogOut, Plus, Upload, Trash2, SquarePen
 const Dashboard = () => {
     const [isManageEmployees, setIsManageEmployees] = useState(true);
     const [isManageRevenue, setIsManageRevenue] = useState(false);
-    const [data,setData]=useState([]);
+    const [managerName, setManagerName] = useState("");
+    const [data, setData] = useState([]);
     const navigate = useNavigate();
     const { manager_id } = useParams();
     const Manager_Id = Number(manager_id);
@@ -21,7 +22,7 @@ const Dashboard = () => {
         navigate("/add-employee/" + Manager_Id);
     }
     const handleBulkUpload = () => {
-        navigate("/bulk-upload");
+        navigate("/bulk-upload/" + Manager_Id);
     }
     useEffect(() => {
         async function fetchData() {
@@ -33,7 +34,6 @@ const Dashboard = () => {
                 else {
                     const temp = await response.json();
                     setData(temp);
-                    console.log(temp);
                 }
             }
             catch (e) {
@@ -41,6 +41,23 @@ const Dashboard = () => {
             }
         }
         fetchData();
+        async function fetchManagerData() {
+            try {
+                const response = await fetch('http://localhost:8080/api/managers/' + Manager_Id);
+                if (!response.ok) {
+                    throw new Error(response.statusText);
+                }
+                else {
+                    const temp = await response.json();
+                    setManagerName(temp.managerName);
+                    console.log(temp.managerName);
+                }
+            }
+            catch (e) {
+                console.error(e);
+            }
+        }
+        fetchManagerData();
     }, [])
     return (
         <div>
@@ -48,7 +65,26 @@ const Dashboard = () => {
                 <div>
                     <h2 className='flex gap-2 items-center pl-30  font-bold text-3xl'><Users className="w-8 h-8 bg-black text-white p-2 rounded" />
                         Employee Hub</h2></div>
-                <div><LogOut onClick={() => navigate('/')} className='cursor-pointer' /></div>
+                <div className="flex items-center justify-between gap-3 bg-white border border-gray-200 rounded-xl px-4 py-3 shadow-sm">
+                    <div className="min-w-0">
+                        <p className="text-xs text-gray-500">Welcome</p>
+                        <p className="text-base sm:text-lg font-semibold text-gray-900 truncate">
+                            {managerName}
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={() => navigate("/")}
+                        className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition"
+                        aria-label="Logout"
+                        title="Logout"
+                    >
+                        <LogOut className="h-5 w-5" />
+                        <span className="hidden sm:inline">Logout</span>
+                    </button>
+                </div>
+
             </div>
             <div className="w-full max-w-6xl mx-auto mt-10">
                 <div className='grid grid-cols-1 md:grid-cols-3 gap-2 mt-10'>

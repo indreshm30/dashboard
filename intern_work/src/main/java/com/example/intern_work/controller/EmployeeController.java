@@ -2,6 +2,7 @@ package com.example.intern_work.controller;
 
 import com.example.intern_work.entity.Employee;
 import com.example.intern_work.service.EmployeeService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,5 +30,11 @@ public class EmployeeController {
   @PostMapping
   public Employee create(@RequestBody Employee e) {
     return service.create(e);
+  }
+
+  @PostMapping("/bulk")
+  public ResponseEntity<List<Employee>> createEmployees(@RequestBody List<Employee> employees) {
+    List<Employee> saved = service.createEmployees(employees);
+    return ResponseEntity.ok(saved);
   }
 }

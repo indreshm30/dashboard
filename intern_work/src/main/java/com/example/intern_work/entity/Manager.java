@@ -30,6 +30,9 @@ public class Manager {
 
   @Column(name = "Level")
   private Integer level;
+
+  @Column(name = "Manager_Name", length = 100)
+  private String managerName;
   
   public String getPassword_hash() { return password_hash; }
   public void setPassword_hash(String password_hash) { this.password_hash = password_hash; } 
@@ -48,6 +51,9 @@ public class Manager {
 
   public Integer getLevel() { return level; }
   public void setLevel(Integer level) { this.level = level; }
+
+  public String getManagerName() { return managerName; }
+  public void setManagerName(String managerName) { this.managerName = managerName; }
 }
 
 // [
@@ -76,6 +82,20 @@ public class Manager {
 //     "Manager_Id": 104,
 //     "Password_Hash": "Mngr@104Pass!",
 //     "Span_Of_Control": "Finance",
+//     "Is_Hr_Manager": false,
+//     "Level": 1
+//   }
+//   {
+//     "Manager_Id": 105,
+//     "Password_Hash": "Mngr@105Pass!",
+//     "Span_Of_Control": "Engineering",
+//     "Is_Hr_Manager": false,
+//     "Level": 1
+//   }
+//   {
+//     "Manager_Id": 106,
+//     "Password_Hash": "Mngr@106Pass!",
+//     "Span_Of_Control": "Operations",
 //     "Is_Hr_Manager": false,
 //     "Level": 1
 //   }

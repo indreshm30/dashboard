@@ -16,7 +16,7 @@ function App() {
       <Route path="/" element={<Login />} />
       <Route path="/dashboard/:manager_id" element={<Dashboard />} />
       <Route path="/add-employee/:manager_id" element={<AddEmployee />} />
-      <Route path="/bulk-upload" element={<BulkUpload />} />
+      <Route path="/bulk-upload/:manager_id" element={<BulkUpload />} />
     </Routes>
        </BrowserRouter>
     </>
