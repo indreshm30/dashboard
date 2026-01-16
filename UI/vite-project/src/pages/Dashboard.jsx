@@ -249,12 +249,12 @@ const Dashboard = () => {
                                     const d = deptRev?.[i];
                                     const m = MonthRev?.[i];
 
-                                   
+
                                     const monthLabel = m?.month
                                         ? new Date(m.month).toLocaleString("en-US", { month: "short" })
                                         : "-";
 
-                                    
+
                                     const prev = i > 0 ? MonthRev?.[i - 1]?.totalRevenue : null;
                                     const curr = m?.totalRevenue ?? null;
 
@@ -263,12 +263,12 @@ const Dashboard = () => {
                                         growthPct = ((Number(curr) - Number(prev)) / Number(prev)) * 100;
                                     }
 
-                                    
-                                    const progressVal = growthPct == null ? 0 : Math.max(0, Math.min(100, Math.round(growthPct)));
+
+                                    const progressVal = growthPct == null ? 0 : Math.min(100, Math.round(growthPct));
 
                                     return (
                                         <tr key={`${d?.deptId ?? "dept"}-${m?.month ?? "month"}-${i}`}>
-                                           
+
                                             <td className="py-2 px-4 border">
                                                 <div className="flex justify-between">
                                                     <div>{d?.deptName ?? "-"}</div>
@@ -278,7 +278,7 @@ const Dashboard = () => {
                                                 </div>
                                             </td>
 
-                                          
+
                                             <td className="py-2 px-4 border">
                                                 <div className="flex justify-between">
                                                     <div>{monthLabel}</div>
@@ -287,17 +287,17 @@ const Dashboard = () => {
                                                     </div>
                                                 </div>
 
-                                                <progress
-                                                    value={progressVal}
-                                                    max="100"
-                                                    className="rounded-full w-full"
-                                                    style={{
-                                                        appearance: "none",
-                                                        borderRadius: "9999px",
-                                                    }}
-                                                >
-                                                    {progressVal}%
-                                                </progress>
+                                                
+
+                                                <div className="w-full h-3 rounded-full bg-gray-200 overflow-hidden">
+                                                    <div
+                                                        className="h-full rounded-full"
+                                                        style={{
+                                                            width: `${Math.min(100, Math.abs(progressVal))}%`,
+                                                            backgroundColor: progressVal < 0 ? "#f87171" : "#22c55e",
+                                                        }}
+                                                    />
+                                                </div>
                                             </td>
                                         </tr>
                                     );
