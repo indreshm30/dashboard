@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface EmployeeRepository extends JpaRepository<Employee, Integer> {
     List<Employee> findByManagerManagerId(Integer managerId);
+    List<Employee> findByEmpIdIn(List<Integer> empIds);
 }

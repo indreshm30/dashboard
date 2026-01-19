@@ -72,7 +72,7 @@ const Dashboard = () => {
                 }
                 else {
                     const temp = await response.json();
-                    setDeptCount(temp.length);
+                    // setDeptCount(temp.length);
                 }
             }
             catch (e) {
@@ -93,6 +93,9 @@ const Dashboard = () => {
                     const totalRevenueM = (totalRevenue / 1_000_000).toFixed(2);
                     setRev(`$${totalRevenueM}M`);
                     setEmpCount(temp.totalEmployees-1);
+                    setDeptCount(temp.totalDepartments);
+                    setDeptRev(temp.departmentRevenues);
+                    // console.log(temp.departmentRevenues)
                 }
             }
             catch (e) {
@@ -100,6 +103,7 @@ const Dashboard = () => {
             }
         }
         fetchRevenueData();
+        
         async function fetchRevenueDeptData() {
             try {
                 const response = await fetch('http://localhost:8080/api/revenue/department');
@@ -108,15 +112,15 @@ const Dashboard = () => {
                 }
                 else {
                     const temp = await response.json();
-                    setDeptRev(temp);
-                    console.log(temp);
+                    // setDeptRev(temp);
+                    // console.log(temp);
                 }
             }
             catch (e) {
                 console.error(e);
             }
         }
-        fetchRevenueDeptData();
+        // fetchRevenueDeptData();
         async function fetchRevenueMonthData() {
             try {
                 const response = await fetch('http://localhost:8080/api/revenue/by-month');
@@ -136,6 +140,7 @@ const Dashboard = () => {
         fetchRevenueMonthData();
     }, [])
     return (
+        
         <div>
             <div className='flex items-center justify-between bg-white shadow-lg h-20'>
                 <div>

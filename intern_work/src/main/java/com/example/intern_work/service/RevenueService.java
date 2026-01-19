@@ -2,6 +2,8 @@ package com.example.intern_work.service;
 
 import com.example.intern_work.entity.Employee;
 import com.example.intern_work.entity.Revenue;
+import com.example.intern_work.entity.Department;
+import com.example.intern_work.repo.DepartmentRepository;
 import com.example.intern_work.repo.EmployeeRepository;
 import com.example.intern_work.repo.ManagerRepository;
 import com.example.intern_work.repo.RevenueRepository;
@@ -21,11 +23,12 @@ public class RevenueService {
     private final RevenueRepository revenueRepository;
     private final EmployeeRepository employeeRepository;
     private final ManagerRepository managerRepository;
-
-    public RevenueService(RevenueRepository revenueRepository, EmployeeRepository employeeRepository, ManagerRepository managerRepository) {
+    private final DepartmentRepository departmentRepository;
+    public RevenueService(RevenueRepository revenueRepository, EmployeeRepository employeeRepository, ManagerRepository managerRepository, DepartmentRepository departmentRepository) {
         this.revenueRepository = revenueRepository;
         this.employeeRepository = employeeRepository;
         this.managerRepository = managerRepository;
+        this.departmentRepository = departmentRepository;
     }
 
     public List<Revenue> getAll() {
@@ -41,10 +44,7 @@ public class RevenueService {
         Employee emp = employeeRepository.findById(empId)
                 .orElseThrow(() -> new RuntimeException("Employee not found: " + empId));
 
-       
         revenue.setEmployee(emp);
-
-        
 
         return revenueRepository.save(revenue);
     }
@@ -52,38 +52,73 @@ public class RevenueService {
     /**
      * Get total revenue for all employees reporting to a manager (directly or indirectly) plus the manager's own revenue
      * @param managerId The manager ID
-     * @return Map containing totalRevenue and managerEmployeeId
+     * @return Map containing totalRevenue, managerEmployeeId, totalEmployees, totalDepartments, and departmentRevenues
      */
     public Map<String, Object> getRevenueByManagerId(Integer managerId) {
         Set<Integer> allEmployeeIds = new HashSet<>();
+        Set<Integer> visited = new HashSet<>(); // Prevent infinite loops in circular hierarchies
         
         // Recursively collect all employee IDs under this manager
-        collectEmployeeIdsRecursively(managerId, allEmployeeIds);
+        collectEmployeeIdsRecursively(managerId, allEmployeeIds, visited);
         
         // Always include the manager's own revenue
-        // The manager's employeeId is the same as their managerId
         allEmployeeIds.add(managerId);
-        Integer managerEmployeeId = managerId;
         
         // Convert set to list and fetch revenue
         List<Integer> empIdList = new ArrayList<>(allEmployeeIds);
         
-        // Calculate total revenue
+        // Calculate total revenue and build employee revenue map
         BigDecimal totalRevenue = BigDecimal.ZERO;
+        Map<Integer, BigDecimal> empRevenueMap = new HashMap<>();
+        
         if (!empIdList.isEmpty()) {
             List<Revenue> revenues = revenueRepository.findByEmployeeEmpIdIn(empIdList);
             for (Revenue revenue : revenues) {
-                if (revenue.getRevenue() != null) {
+                if (revenue.getRevenue() != null && revenue.getEmployee() != null) {
                     totalRevenue = totalRevenue.add(revenue.getRevenue());
+                    empRevenueMap.put(revenue.getEmployee().getEmpId(), revenue.getRevenue());
                 }
+            }
+        }
+        
+        // Calculate department revenues
+        Map<Integer, BigDecimal> deptRevenueMap = new HashMap<>();
+        Set<Integer> allDeptIds = new HashSet<>();
+        
+        if (!empIdList.isEmpty()) {
+            List<Employee> employees = employeeRepository.findByEmpIdIn(empIdList);
+            for (Employee emp : employees) {
+                if (emp.getDepartment() != null && emp.getDepartment().getDeptId() != null) {
+                    Integer deptId = emp.getDepartment().getDeptId();
+                    allDeptIds.add(deptId);
+                    BigDecimal empRev = empRevenueMap.getOrDefault(emp.getEmpId(), BigDecimal.ZERO);
+                    deptRevenueMap.merge(deptId, empRev, BigDecimal::add);
+                }
+            }
+        }
+        
+        // Build department revenue response list
+        List<Map<String, Object>> deptRevenueResponse = new ArrayList<>();
+        if (!allDeptIds.isEmpty()) {
+            List<Department> deptList = departmentRepository.findByDeptIdIn(new ArrayList<>(allDeptIds));
+            for (Department dept : deptList) {
+                Integer deptId = dept.getDeptId();
+                BigDecimal deptRev = deptRevenueMap.getOrDefault(deptId, BigDecimal.ZERO);
+                Map<String, Object> deptMap = new HashMap<>();
+                deptMap.put("deptId", deptId);
+                deptMap.put("deptName", dept.getDeptName());
+                deptMap.put("totalRevenue", deptRev);
+                deptRevenueResponse.add(deptMap);
             }
         }
         
         // Build response map
         Map<String, Object> response = new HashMap<>();
         response.put("totalRevenue", totalRevenue);
-        response.put("managerEmployeeId", managerEmployeeId);
+        response.put("managerEmployeeId", managerId);
         response.put("totalEmployees", allEmployeeIds.size());
+        response.put("totalDepartments", allDeptIds.size());
+        response.put("departmentRevenues", deptRevenueResponse);
         return response;
     }
 
@@ -91,14 +126,21 @@ public class RevenueService {
      * Recursively collect all employee IDs that report to a manager (directly or indirectly)
      * @param managerId The manager ID
      * @param collectedIds Set to collect employee IDs
+     * @param visited Set to track visited manager IDs to prevent infinite loops
      */
-    private void collectEmployeeIdsRecursively(Integer managerId, Set<Integer> collectedIds) {
+    private void collectEmployeeIdsRecursively(Integer managerId, Set<Integer> collectedIds, Set<Integer> visited) {
+        // Prevent infinite loops in case of circular manager hierarchies
+        if (visited.contains(managerId)) {
+            return;
+        }
+        visited.add(managerId);
+        
         // Find all employees directly reporting to this manager
         List<Employee> directReports = employeeRepository.findByManagerManagerId(managerId);
         
         for (Employee employee : directReports) {
             Integer empId = employee.getEmpId();
-            if(empId==managerId) {
+            if (empId == null || empId.equals(managerId)) {
                 continue; // Avoid self-referencing loops
             }
             collectedIds.add(empId);
@@ -106,7 +148,7 @@ public class RevenueService {
             // Check if this employee is also a manager
             // If so, recursively get their subordinates
             if (managerRepository.findById(empId).isPresent()) {
-                collectEmployeeIdsRecursively(empId, collectedIds);
+                collectEmployeeIdsRecursively(empId, collectedIds, visited);
             }
         }
     }
