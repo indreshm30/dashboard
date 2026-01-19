@@ -39,7 +39,7 @@ const Dashboard = () => {
                 else {
                     const temp = await response.json();
                     setData(temp);
-                    setEmpCount(temp.length);
+                    // setEmpCount(temp.length);
                 }
             }
             catch (e) {
@@ -82,18 +82,17 @@ const Dashboard = () => {
         fetchDepartmentData();
         async function fetchRevenueData() {
             try {
-                const response = await fetch('http://localhost:8080/api/revenue');
+                const response = await fetch('http://localhost:8080/api/revenue/'+Manager_Id);
                 if (!response.ok) {
                     throw new Error(response.statusText);
                 }
                 else {
                     const temp = await response.json();
-                    let totalRevenue = 0;
-                    for (let i of temp) {
-                        totalRevenue += Number(i.revenue);
-                    }
+                    console.log('Revenue Data:', temp);
+                    let totalRevenue = temp.totalRevenue;
                     const totalRevenueM = (totalRevenue / 1_000_000).toFixed(2);
                     setRev(`$${totalRevenueM}M`);
+                    setEmpCount(temp.totalEmployees-1);
                 }
             }
             catch (e) {

@@ -28,6 +28,8 @@ List<Object[]> revenueByDepartmentAllTime();
   ORDER BY monthKey
 """, nativeQuery = true)
 List<Object[]> revenueByMonthAllTime();
+
+  List<Revenue> findByEmployeeEmpIdIn(List<Integer> empIds);
 }
 
 

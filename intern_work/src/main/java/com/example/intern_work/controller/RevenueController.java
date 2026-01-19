@@ -53,4 +53,9 @@ public List<Map<String, Object>> byMonthAllTime() {
   }).toList();
 }
 
+  @GetMapping("/{managerId}")
+  public Map<String, Object> getRevenueByManager(@PathVariable Integer managerId) {
+    return service.getRevenueByManagerId(managerId);
+  }
+
 }
