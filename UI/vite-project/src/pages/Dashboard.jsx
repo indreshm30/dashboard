@@ -95,6 +95,7 @@ const Dashboard = () => {
                     setEmpCount(temp.totalEmployees-1);
                     setDeptCount(temp.totalDepartments);
                     setDeptRev(temp.departmentRevenues);
+                    setMonthRev(temp.monthlyRevenues);
                     // console.log(temp.departmentRevenues)
                 }
             }
@@ -129,15 +130,15 @@ const Dashboard = () => {
                 }
                 else {
                     const temp = await response.json();
-                    setMonthRev(temp);
-                    console.log(temp);
+                    // setMonthRev(temp);
+                    // console.log(temp);
                 }
             }
             catch (e) {
                 console.error(e);
             }
         }
-        fetchRevenueMonthData();
+        // fetchRevenueMonthData();
     }, [])
     return (
         

@@ -10,12 +10,14 @@ import com.example.intern_work.repo.RevenueRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class RevenueService {
@@ -24,6 +26,7 @@ public class RevenueService {
     private final EmployeeRepository employeeRepository;
     private final ManagerRepository managerRepository;
     private final DepartmentRepository departmentRepository;
+
     public RevenueService(RevenueRepository revenueRepository, EmployeeRepository employeeRepository, ManagerRepository managerRepository, DepartmentRepository departmentRepository) {
         this.revenueRepository = revenueRepository;
         this.employeeRepository = employeeRepository;
@@ -55,11 +58,25 @@ public class RevenueService {
      * @return Map containing totalRevenue, managerEmployeeId, totalEmployees, totalDepartments, and departmentRevenues
      */
     public Map<String, Object> getRevenueByManagerId(Integer managerId) {
+        // Validate manager exists
+        if (managerId == null) {
+            throw new IllegalArgumentException("Manager ID cannot be null");
+        }
+        if (!managerRepository.existsById(managerId)) {
+            throw new RuntimeException("Manager not found: " + managerId);
+        }
+        
+        // Fetch all manager IDs upfront to avoid N+1 queries
+        Set<Integer> allManagerIds = managerRepository.findAll().stream()
+                .map(m -> m.getManagerId())
+                .filter(id -> id != null)
+                .collect(Collectors.toSet());
+        
         Set<Integer> allEmployeeIds = new HashSet<>();
         Set<Integer> visited = new HashSet<>(); // Prevent infinite loops in circular hierarchies
         
         // Recursively collect all employee IDs under this manager
-        collectEmployeeIdsRecursively(managerId, allEmployeeIds, visited);
+        collectEmployeeIdsRecursively(managerId, allEmployeeIds, visited, allManagerIds);
         
         // Always include the manager's own revenue
         allEmployeeIds.add(managerId);
@@ -70,13 +87,18 @@ public class RevenueService {
         // Calculate total revenue and build employee revenue map
         BigDecimal totalRevenue = BigDecimal.ZERO;
         Map<Integer, BigDecimal> empRevenueMap = new HashMap<>();
-        
+        Map<LocalDate, BigDecimal> monthlyRevenueMap = new HashMap<>();
         if (!empIdList.isEmpty()) {
             List<Revenue> revenues = revenueRepository.findByEmployeeEmpIdIn(empIdList);
             for (Revenue revenue : revenues) {
                 if (revenue.getRevenue() != null && revenue.getEmployee() != null) {
                     totalRevenue = totalRevenue.add(revenue.getRevenue());
-                    empRevenueMap.put(revenue.getEmployee().getEmpId(), revenue.getRevenue());
+                    // Aggregate employee revenue (in case employee has multiple revenue records)
+                    empRevenueMap.merge(revenue.getEmployee().getEmpId(), revenue.getRevenue(), BigDecimal::add);
+                    // Aggregate monthly revenue (in case multiple employees have revenue in same month)
+                    if (revenue.getMonth() != null) {
+                        monthlyRevenueMap.merge(revenue.getMonth(), revenue.getRevenue(), BigDecimal::add);
+                    }
                 }
             }
         }
@@ -111,7 +133,18 @@ public class RevenueService {
                 deptRevenueResponse.add(deptMap);
             }
         }
-        
+         
+        List<Map<String, Object>> monthlyRevenueResponse = new ArrayList<>();
+        // Sort entries by month (LocalDate) in ascending order
+        monthlyRevenueMap.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .forEach(entry -> {
+                    Map<String, Object> monthMap = new HashMap<>();
+                    monthMap.put("month", entry.getKey());
+                    monthMap.put("totalRevenue", entry.getValue());
+                    monthlyRevenueResponse.add(monthMap);
+                });
+
         // Build response map
         Map<String, Object> response = new HashMap<>();
         response.put("totalRevenue", totalRevenue);
@@ -119,6 +152,7 @@ public class RevenueService {
         response.put("totalEmployees", allEmployeeIds.size());
         response.put("totalDepartments", allDeptIds.size());
         response.put("departmentRevenues", deptRevenueResponse);
+        response.put("monthlyRevenues", monthlyRevenueResponse);
         return response;
     }
 
@@ -127,8 +161,9 @@ public class RevenueService {
      * @param managerId The manager ID
      * @param collectedIds Set to collect employee IDs
      * @param visited Set to track visited manager IDs to prevent infinite loops
+     * @param allManagerIds Set of all manager IDs (pre-fetched to avoid N+1 queries)
      */
-    private void collectEmployeeIdsRecursively(Integer managerId, Set<Integer> collectedIds, Set<Integer> visited) {
+    private void collectEmployeeIdsRecursively(Integer managerId, Set<Integer> collectedIds, Set<Integer> visited, Set<Integer> allManagerIds) {
         // Prevent infinite loops in case of circular manager hierarchies
         if (visited.contains(managerId)) {
             return;
@@ -145,10 +180,9 @@ public class RevenueService {
             }
             collectedIds.add(empId);
             
-            // Check if this employee is also a manager
-            // If so, recursively get their subordinates
-            if (managerRepository.findById(empId).isPresent()) {
-                collectEmployeeIdsRecursively(empId, collectedIds, visited);
+            // Check if this employee is also a manager using pre-fetched set (avoids N+1 query)
+            if (allManagerIds.contains(empId)) {
+                collectEmployeeIdsRecursively(empId, collectedIds, visited, allManagerIds);
             }
         }
     }
