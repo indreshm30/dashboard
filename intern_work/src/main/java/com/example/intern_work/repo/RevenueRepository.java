@@ -30,6 +30,7 @@ List<Object[]> revenueByDepartmentAllTime();
 List<Object[]> revenueByMonthAllTime();
 
   List<Revenue> findByEmployeeEmpIdIn(List<Integer> empIds);
+  List<Revenue> findByEmployeeEmpId(Integer empId);
 }
 
 

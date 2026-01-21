@@ -29,6 +29,9 @@ const Dashboard = () => {
     const handleBulkUpload = () => {
         navigate("/bulk-upload/" + Manager_Id);
     }
+    const handleSetPerformance = () => {
+        navigate("/set-performance/" + Manager_Id);
+    }
     useEffect(() => {
         async function fetchEmployeeData() {
             try {
@@ -240,6 +243,7 @@ const Dashboard = () => {
                         <div className="flex gap-4 mt-4">
                             <button className="bg-blue-500 text-white px-4 py-2 rounded-lg mb-4 cursor-pointer flex items-center gap-2"><Plus />Add Revenue</button>
                             <button className="bg-yellow-500 text-white px-4 py-2 rounded-lg mb-4 cursor-pointer flex items-center gap-2"><Upload />Upload Review</button>
+                            <button className="bg-red-500 text-white px-4 py-2 rounded-lg mb-4 cursor-pointer  flex items-center gap-2" onClick={handleSetPerformance}><Plus />Set Performance</button>
                         </div>
                         <table className="min-w-full mt-4">
                             <thead>
