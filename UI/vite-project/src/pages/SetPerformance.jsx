@@ -28,13 +28,21 @@ const SetPerformance = () => {
         });
     };
 
-    const [pliData, setPliData] = useState(null);
+    const [pliData, setPliData] = useState([]);
     const [pliError, setPliError] = useState(null);
     const [pliLoading, setPliLoading] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-            const payload = kpis.map((k) => ({
+        let temp=0;
+        for(let i=0;i<kpis.length;i++){
+            temp+=parseFloat(kpis[i].weightage);
+        }
+        if(temp!==1.0){
+            alert("Total weightage must be equal to 1.0");
+            return;
+        }
+        const payload = kpis.map((k) => ({
             quarter: quarter,
             empId: Number(empId),
             kpiName: k.kpiName,
@@ -43,7 +51,7 @@ const SetPerformance = () => {
             achieved: Number(k.achieved),
             weightage: String(k.weightage),
         }));
-
+        
         console.log("Sending payload:", payload);
 
         try {
@@ -129,7 +137,7 @@ const SetPerformance = () => {
             <div className="flex flex-col items-center justify-center mt-5">
                 <form onSubmit={handleSubmit} className="w-full max-w-4xl">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        
+
                         <div className="flex flex-col gap-2">
                             <label className="font-semibold text-sm mt-2">Quarter</label>
                             <select
@@ -148,7 +156,7 @@ const SetPerformance = () => {
                             </select>
                         </div>
 
-                       
+
                         <div className="flex flex-col gap-2">
                             <label className="font-semibold text-sm mt-2">Emp_ID</label>
                             <input
@@ -272,7 +280,7 @@ const SetPerformance = () => {
                         </div>
                     ))}
 
-                    {/* More button */}
+                  
                     <button
                         type="button"
                         onClick={addMore}
@@ -308,19 +316,30 @@ const SetPerformance = () => {
                             <table className="min-w-full bg-white border border-gray-300">
                                 <thead>
                                     <tr className="bg-gray-200">
-                                        <th className="px-4 py-2 border border-gray-300 text-left">Employee ID</th>
-                                        <th className="px-4 py-2 border border-gray-300 text-left">Final PLI</th>
+                                        <th className="px-4 py-2 border border-gray-300 text-left">Emp ID</th>
+                                        <th className="px-4 py-2 border border-gray-300 text-left">Eligible Amount (USD)</th>
+                                        <th className="px-4 py-2 border border-gray-300 text-left">Payable Amount (USD)</th>
                                     </tr>
                                 </thead>
+
                                 <tbody>
-                                    {Object.entries(pliData).map(([empId, pli]) => (
-                                        <tr key={empId} className="hover:bg-gray-50">
-                                            <td className="px-4 py-2 border border-gray-300">{empId}</td>
-                                            <td className="px-4 py-2 border border-gray-300">
-                                                {typeof pli === 'number' ? pli.toFixed(2) : pli}
-                                            </td>
-                                        </tr>
-                                    ))}
+                                    {Object.entries(pliData ?? {}).map(([empId, data]) => {
+                                        const eligibleAmount = data?.eligibleAmount;
+                                        const payableAmount = data?.finalPli;
+
+                                        const fmt = (v) =>
+                                            typeof v === "number"
+                                                ? v.toLocaleString("en-US", { maximumFractionDigits: 2 })
+                                                : (v ?? "-");
+
+                                        return (
+                                            <tr key={empId} className="hover:bg-gray-50">
+                                                <td className="px-4 py-2 border border-gray-300">{empId}</td>
+                                                <td className="px-4 py-2 border border-gray-300">{fmt(eligibleAmount)}</td>
+                                                <td className="px-4 py-2 border border-gray-300">{fmt(payableAmount)}</td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         </div>
