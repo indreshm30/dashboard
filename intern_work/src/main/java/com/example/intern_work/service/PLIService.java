@@ -71,16 +71,6 @@ public class PLIService {
         this.employeeRepository = employeeRepository;
     }
 
-    /**
-     * Calculate PLI (Performance Linked Incentive) for all employees under a given manager.
-     * 
-     * This method handles multiple KPI records for the same employee by summing all PLI values
-     * and eligible amounts. If an employee has multiple KPIs (even for the same quarter), 
-     * each KPI's PLI and eligible amount are calculated separately and then summed together.
-     * 
-     * @param managerId The manager ID
-     * @return Map of employee IDs to PLIResult containing eligibleAmount and finalPli
-     */
     public Map<Integer, PLIResult> getPli(Integer managerId) {
         if (managerId == null) {
             throw new IllegalArgumentException("Manager ID cannot be null");
@@ -223,19 +213,6 @@ public class PLIService {
         
         return empPLIResults;
     }
-
-    /**
-     * Calculate eligible amount for a single KPI entry.
-     * Eligible Amount = Adjusted CTC * Weightage
-     * 
-     * @param empId Employee ID
-     * @param quarter Quarter string
-     * @param weightage Weightage for the KPI
-     * @param managerId Manager ID for validation
-     * @param companyPerformance Map of quarter to company performance values
-     * @param employee Employee object
-     * @return Eligible amount or null if calculation cannot be performed
-     */
     public BigDecimal calculateEligibleAmount(Integer empId, String quarter, BigDecimal weightage,
                                              Integer managerId, Map<String, BigDecimal> companyPerformance,
                                              Employee employee) {

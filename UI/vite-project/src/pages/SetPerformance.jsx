@@ -294,7 +294,7 @@ const SetPerformance = () => {
                         type="submit"
                         className="w-full bg-blue-500 text-white py-2 rounded-lg font-bold cursor-pointer mt-3"
                     >
-                        Submit All KPIs
+                        Save All KPIs
                     </button>
                 </form>
 
