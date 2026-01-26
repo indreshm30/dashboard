@@ -10,6 +10,7 @@ import {
   Upload,
   Trash2,
   SquarePen,
+  Eye
 } from "lucide-react";
 const Dashboard = () => {
   const [isManageEmployees, setIsManageEmployees] = useState(true);
@@ -52,7 +53,7 @@ const Dashboard = () => {
         } else {
           const temp = await response.json();
           setData(temp);
-          console.log(temp);
+          // console.log(temp);
           // setEmpCount(temp.length);
         }
       } catch (e) {
@@ -307,6 +308,13 @@ const Dashboard = () => {
               >
                 <Plus />
                 Set Performance
+              </button>
+              <button 
+              className="bg-blue-500 text-white px-4 py-2 rounded-lg mb-4 cursor-pointer flex items-center gap-2"
+              onClick={()=>navigate("/show-pli/"+Manager_Id)}
+              >
+                <Eye/>
+                Show PLI
               </button>
             </div>
             <table className="min-w-full mt-4">
