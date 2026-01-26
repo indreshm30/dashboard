@@ -15,10 +15,12 @@ public class ManagerService {
 
   private final ManagerRepository managerRepository;
   private final PasswordEncoder passwordEncoder;
+  private final EmployeeRepository employeeRepository;
 
-  public ManagerService(ManagerRepository managerRepository, PasswordEncoder passwordEncoder) {
+  public ManagerService(ManagerRepository managerRepository, PasswordEncoder passwordEncoder,EmployeeRepository employeeRepository) {
     this.managerRepository = managerRepository;
     this.passwordEncoder = passwordEncoder;
+    this.employeeRepository=employeeRepository;
   }
   
   public List<Manager> getAll() {
@@ -43,5 +45,11 @@ public class ManagerService {
     m.setPassword(null);
 
     return managerRepository.save(m);
+  }
+  
+  public List<Employee> getEmployee(Integer managerId){
+    List<Employee> employeesUnderManager = employeeRepository.findByManagerManagerId(managerId);
+    employeesUnderManager.removeIf(e -> e.getEmpId() != null && e.getEmpId().equals(managerId));
+    return employeesUnderManager;
   }
 }

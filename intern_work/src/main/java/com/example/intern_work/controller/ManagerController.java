@@ -3,6 +3,7 @@ package com.example.intern_work.controller;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import com.example.intern_work.entity.Manager;
+import com.example.intern_work.entity.Employee;
 import com.example.intern_work.service.ManagerService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +21,11 @@ public class ManagerController {
     this.service = service;
     this.passwordEncoder = passwordEncoder; 
   }
+  
+@GetMapping("/employee/{managerId}")
+public List<Employee> getEmployee(@PathVariable Integer managerId){
+  return service.getEmployee(managerId);
+}
 
   @GetMapping
   public List<Manager> getAll() {
