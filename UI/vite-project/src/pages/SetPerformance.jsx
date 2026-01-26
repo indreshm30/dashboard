@@ -31,7 +31,7 @@ const SetPerformance = () => {
   const [pliData, setPliData] = useState([]);
   const [pliError, setPliError] = useState(null);
   const [pliLoading, setPliLoading] = useState(false);
-
+  const [empIdData, setEmpIdData] = useState([]);
   const handleSubmit = async (e) => {
     e.preventDefault();
     let temp = 0;
@@ -87,7 +87,7 @@ const SetPerformance = () => {
       setPliLoading(true);
       setPliError(null);
       try {
-        console.log("Fetching PLI for Manager ID:", Manager_Id);
+        // console.log("Fetching PLI for Manager ID:", Manager_Id);
         const response = await fetch(
           `http://localhost:8080/api/pli/${Manager_Id}`,
           {
@@ -98,7 +98,7 @@ const SetPerformance = () => {
           },
         );
 
-        console.log("Response status:", response.status, response.statusText);
+        // console.log("Response status:", response.status, response.statusText);
 
         if (!response.ok) {
           const errText = await response.text();
@@ -113,9 +113,9 @@ const SetPerformance = () => {
 
         const data = await response.json();
         console.log("PLI Data received:", data);
-        console.log("PLI Data type:", typeof data);
-        console.log("PLI Data keys:", Object.keys(data));
-        console.log("PLI Data entries:", Object.entries(data));
+        // console.log("PLI Data type:", typeof data);
+        // console.log("PLI Data keys:", Object.keys(data));
+        // console.log("PLI Data entries:", Object.entries(data));
 
         if (data && typeof data === "object") {
           setPliData(data);
@@ -139,6 +139,41 @@ const SetPerformance = () => {
     };
 
     fetchPli();
+
+    const fetchEmpId = async () => {
+      try {
+        // console.log("Fetching EmpIds for Manager ID:", Manager_Id);
+        const response = await fetch(
+          `http://localhost:8080/api/pli/empIds/${Manager_Id}`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          },
+        );
+        // console.log("Response status:", response.status, response.statusText);
+        if (!response.ok) {
+          const errText = await response.text();
+          console.error("Error response text:", errText);
+          throw new Error(
+            errText || `HTTP ${response.status}: ${response.statusText}`,
+          );
+        }
+        const data = await response.json();
+        console.log("EmpIDs received:", data);
+        if (data && typeof data === "object") {
+          setEmpIdData(data);
+        } else {
+          console.warn("Unexpected data format:", data);
+          setEmpIdData(null);
+        }
+      } catch (e) {
+        console.error("Error fetching PLI:", e);
+        setEmpIdData(null);
+      }
+    };
+    fetchEmpId();
   }, [Manager_Id]);
 
   return (
@@ -173,24 +208,22 @@ const SetPerformance = () => {
 
             <div className="flex flex-col gap-2">
               <label className="font-semibold text-sm mt-2">Emp_ID</label>
-              <input
-                type="number"
+              <select
                 value={empId}
-                placeholder="Enter employee id"
-                min={1}
-                step={1}
-                inputMode="numeric"
-                onKeyDown={(e) => {
-                  if ([".", ",", "e", "E", "+", "-"].includes(e.key))
-                    e.preventDefault();
-                }}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  if (v === "" || /^[1-9]\d*$/.test(v)) setEmpId(v);
-                }}
+                onChange={(e) => setEmpId(e.target.value)}
                 required
                 className="border mb-2 w-full px-4 py-2 rounded-lg bg-gray-100"
-              />
+              >
+                <option value="" disabled>
+                  Select Employee Id
+                </option>
+
+                {empIdData.map((id) => (
+                  <option key={id} value={id}>
+                    {id}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
@@ -239,6 +272,7 @@ const SetPerformance = () => {
                       if (v === "" || /^[1-9]\d*$/.test(v))
                         updateKpi(idx, "threshold", v);
                     }}
+                    onWheel={(e) => e.currentTarget.blur()}
                     required
                     className="border mb-2 w-full px-4 py-2 rounded-lg bg-gray-100"
                   />
@@ -262,6 +296,7 @@ const SetPerformance = () => {
                       if (v === "" || /^[1-9]\d*$/.test(v))
                         updateKpi(idx, "target", v);
                     }}
+                    onWheel={(e) => e.currentTarget.blur()}
                     required
                     className="border mb-2 w-full px-4 py-2 rounded-lg bg-gray-100"
                   />
@@ -285,6 +320,7 @@ const SetPerformance = () => {
                       if (v === "" || /^[1-9]\d*$/.test(v))
                         updateKpi(idx, "achieved", v);
                     }}
+                    onWheel={(e) => e.currentTarget.blur()}
                     required
                     className="border mb-2 w-full px-4 py-2 rounded-lg bg-gray-100"
                   />
@@ -304,6 +340,7 @@ const SetPerformance = () => {
                     onChange={(e) =>
                       updateKpi(idx, "weightage", Number(e.target.value))
                     }
+                    onWheel={(e) => e.currentTarget.blur()}
                     required
                     className="border mb-2 w-full px-4 py-2 rounded-lg bg-gray-100"
                   />

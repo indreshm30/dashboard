@@ -5,7 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/pli/{managerId}")
+@RequestMapping("/api/pli")
 public class PLIController {
 
     private final PLIService pliService;
@@ -13,8 +13,12 @@ public class PLIController {
     public PLIController(PLIService pliService) {
         this.pliService = pliService;
     }
-    @GetMapping
+    @GetMapping("/{managerId}")
     public ResponseEntity<?> getPli(@PathVariable Integer managerId) {
         return ResponseEntity.ok(pliService.getPli(managerId));
+    }
+    @GetMapping("/empIds/{managerId}")
+    public ResponseEntity<?> getEmpIds(@PathVariable Integer managerId){
+    return ResponseEntity.ok(pliService.getEmpIds(managerId));
     }
 }

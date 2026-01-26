@@ -70,6 +70,24 @@ public class PLIService {
         this.kpiRepository = kpiRepository;
         this.employeeRepository = employeeRepository;
     }
+    
+    public List<Integer> getEmpIds(Integer managerId){
+    List<Employee> employeesUnderManager = employeeRepository.findByManagerManagerId(managerId);
+        Set<Integer> employeeIds = employeesUnderManager.stream()
+            .map(Employee::getEmpId)
+            .filter(id -> id != null)
+            .collect(Collectors.toSet()); 
+        employeeIds.remove(managerId);
+    List<KPI> kpiList = kpiRepository.findAll();
+    Set<Integer> KPIemployeeIds = kpiList.stream()
+            .map(KPI::getEmpId)
+            .filter(id -> id != null)
+            .collect(Collectors.toSet()); 
+    List<Integer> result = employeeIds.stream()
+            .filter(id -> !KPIemployeeIds.contains(id))
+            .collect(Collectors.toList());
+    return result;
+    }
 
     public Map<Integer, PLIResult> getPli(Integer managerId) {
         if (managerId == null) {
