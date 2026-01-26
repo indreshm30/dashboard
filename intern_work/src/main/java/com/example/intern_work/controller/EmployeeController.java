@@ -26,6 +26,11 @@ public class EmployeeController {
   public Employee getById(@PathVariable Integer id) {
     return service.getById(id);
   }
+  
+  @GetMapping("/name/{id}")
+  public String getName(@PathVariable Integer id){
+    return service.getName(id);
+  }
 
   @PostMapping
   public Employee create(@RequestBody Employee e) {

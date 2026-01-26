@@ -25,9 +25,7 @@ public class PLIService {
 
     private static final Logger logger = LoggerFactory.getLogger(PLIService.class);
 
-    /**
-     * Result class to hold eligible amount and final PLI for an employee
-     */
+    
     public static class PLIResult {
         private BigDecimal eligibleAmount;
         private BigDecimal finalPli;
@@ -71,6 +69,103 @@ public class PLIService {
         this.employeeRepository = employeeRepository;
     }
     
+    public Map<String,Object> getEmpPLI(Integer employeeId){
+        // Get employee PLI list
+        List<KPI> employeePLI = kpiRepository.findByEmpId(employeeId);
+        
+        if (employeePLI == null || employeePLI.isEmpty()) {
+            logger.warn("No KPI records found for employee ID: {}", employeeId);
+            return new HashMap<>();
+        }
+        
+        // Get employee and CTC
+        Employee employee = employeeRepository.findById(employeeId)
+            .orElseThrow(() -> new RuntimeException("Employee not found: " + employeeId));
+        
+        Integer baseCtc = employee.getBaseCtc();
+        if (baseCtc == null || baseCtc <= 0) {
+            logger.warn("Invalid or missing CTC for employee ID: {}", employeeId);
+            return new HashMap<>();
+        }
+        
+        BigDecimal ctc = BigDecimal.valueOf(baseCtc);
+        ctc = ctc.divide(BigDecimal.valueOf(4), 2, RoundingMode.HALF_UP);
+        String quarter = employeePLI.get(0).getQuarter();
+        BigDecimal companyPerformance = BigDecimal.ZERO;
+        List<CompanyPerformance> performances = companyPerformanceRepository.findAll();
+        for (CompanyPerformance performance : performances) {
+            if (performance.getQuarter() != null && performance.getQuarter().equals(quarter)) {
+                if (performance.getRevenue() != null && performance.getProfitability() != null) {
+                    companyPerformance = performance.getRevenue().add(performance.getProfitability());
+                }
+            }
+        }
+        ctc = ctc.multiply(BigDecimal.ONE.subtract(companyPerformance));
+
+        // Map to store KPI name -> {eligibleAmount, payableAmount}
+        Map<String, Object> result = new HashMap<>();
+        
+        // Track totals
+        BigDecimal totalEligibleAmount = BigDecimal.ZERO;
+        BigDecimal totalPayableAmount = BigDecimal.ZERO;
+        
+        // Loop over employeePLI list
+        for (KPI kpi : employeePLI) {
+            String kpiName = kpi.getKpiName();
+            BigDecimal weightage = kpi.getWeightage();
+            Integer threshold = kpi.getThreshold();
+            Integer target = kpi.getTarget();
+            Integer achieved = kpi.getAchieved();
+            
+            // Skip if required fields are missing
+            if (kpiName == null || weightage == null || threshold == null || 
+                target == null || achieved == null || target == 0) {
+                logger.warn("Skipping KPI with missing or invalid data for employee ID: {}", employeeId);
+                continue;
+            }
+            
+            // Calculate eligibleAmount = ctc * weightage
+            BigDecimal eligibleAmount = ctc.multiply(weightage);
+            
+            // Calculate payableAmount
+            BigDecimal payableAmount = BigDecimal.ZERO;
+            BigDecimal achievedBD = BigDecimal.valueOf(achieved);
+            BigDecimal targetBD = BigDecimal.valueOf(target);
+            BigDecimal thresholdBD = BigDecimal.valueOf(threshold);
+            BigDecimal target125Percent = targetBD.multiply(BigDecimal.valueOf(1.25));
+            
+            if (achievedBD.compareTo(target125Percent) >= 0) {
+                // If Achieved >= target * 1.25: payableAmount = eligibleAmount
+                payableAmount = eligibleAmount;
+            } else if (achievedBD.compareTo(thresholdBD) >= 0) {
+                // If Achieved >= Threshold: payableAmount = Achieved/target * eligibleAmount
+                BigDecimal ratio = achievedBD.divide(targetBD, 4, RoundingMode.HALF_UP);
+                payableAmount = eligibleAmount.multiply(ratio);
+            }
+            // else payableAmount = 0 (already initialized)
+            
+            // Create map for this KPI
+            Map<String, BigDecimal> kpiResult = new HashMap<>();
+            kpiResult.put("eligibleAmount", eligibleAmount);
+            kpiResult.put("payableAmount", payableAmount);
+            
+            // Add to result map
+            result.put(kpiName, kpiResult);
+            
+            // Accumulate totals
+            totalEligibleAmount = totalEligibleAmount.add(eligibleAmount);
+            totalPayableAmount = totalPayableAmount.add(payableAmount);
+        }
+        
+        // Add total entry
+        Map<String, BigDecimal> totalResult = new HashMap<>();
+        totalResult.put("eligibleAmount", totalEligibleAmount);
+        totalResult.put("payableAmount", totalPayableAmount);
+        result.put("total", totalResult);
+        
+        return result;
+    }
+    
     public List<Integer> getEmpIds(Integer managerId){
     List<Employee> employeesUnderManager = employeeRepository.findByManagerManagerId(managerId);
         Set<Integer> employeeIds = employeesUnderManager.stream()
@@ -85,6 +180,24 @@ public class PLIService {
             .collect(Collectors.toSet()); 
     List<Integer> result = employeeIds.stream()
             .filter(id -> !KPIemployeeIds.contains(id))
+            .collect(Collectors.toList());
+    return result;
+    }
+    
+    public List<Integer> getExistingEmpIds(Integer managerId){
+    List<Employee> employeesUnderManager = employeeRepository.findByManagerManagerId(managerId);
+        Set<Integer> employeeIds = employeesUnderManager.stream()
+            .map(Employee::getEmpId)
+            .filter(id -> id != null)
+            .collect(Collectors.toSet()); 
+        employeeIds.remove(managerId);
+    List<KPI> kpiList = kpiRepository.findAll();
+    Set<Integer> KPIemployeeIds = kpiList.stream()
+            .map(KPI::getEmpId)
+            .filter(id -> id != null)
+            .collect(Collectors.toSet()); 
+    List<Integer> result = employeeIds.stream()
+            .filter(id -> KPIemployeeIds.contains(id))
             .collect(Collectors.toList());
     return result;
     }

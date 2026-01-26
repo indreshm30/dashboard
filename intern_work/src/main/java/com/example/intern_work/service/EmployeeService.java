@@ -43,6 +43,12 @@ public class EmployeeService {
     return employeeRepo.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Employee not found: " + id));
   }
+  
+  public String getName(Integer id) {
+  return employeeRepo.findById(id)
+      .map(Employee::getEmpName)
+      .orElseThrow(() -> new RuntimeException("Employee not found: " + id));
+}
 
   public Employee create(Employee e) {
 

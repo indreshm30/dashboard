@@ -48,4 +48,14 @@ public class KPIController {
         List<KPI> saved = kpiService.createKpis(kpis);
         return new ResponseEntity<>(saved, HttpStatus.CREATED);
     }
+
+     @PutMapping("/emp/{empId}/quarter/{quarter}/name/{kpiName}")
+  public ResponseEntity<KPI> upsert(
+      @PathVariable Integer empId,
+      @PathVariable String quarter,
+      @PathVariable String kpiName,
+      @RequestBody KPI body
+  ) {
+    return ResponseEntity.ok(kpiService.upsert(empId, quarter, kpiName, body));
+  }
 }

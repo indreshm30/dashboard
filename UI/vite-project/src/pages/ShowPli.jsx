@@ -82,7 +82,7 @@ const ShowPli = () => {
         Show PLI
       </h1>
       <div className="flex flex-col items-center justify-center mt-5">
-      <div className="mt-8 w-full max-w-4xl border rounded-xl p-4 bg-gray-50">
+        <div className="mt-8 w-full max-w-4xl border rounded-xl p-4 bg-gray-50">
           <h3 className="font-bold text-base mb-3">PLI Data</h3>
           {pliLoading && <p className="text-gray-600">Loading PLI data...</p>}
           {pliError && (
@@ -126,7 +126,14 @@ const ShowPli = () => {
                       return (
                         <tr key={empId} className="hover:bg-gray-50">
                           <td className="px-4 py-2 border border-gray-300">
-                            {empId}
+                            <button
+                              type="button"
+                              title="Click to get more details"
+                              onClick={() => navigate(`/show-employee-pli/${manager_id}/${empId}`)}
+                              className="text-blue-600 hover:underline cursor-pointer"
+                            >
+                              {empId}
+                            </button>
                           </td>
                           <td className="px-4 py-2 border border-gray-300">
                             {fmt(eligibleAmount)}
@@ -153,7 +160,7 @@ const ShowPli = () => {
             <p className="text-gray-600">No PLI data loaded yet.</p>
           )}
         </div>
-    </div>
+      </div>
     </div>
   );
 };

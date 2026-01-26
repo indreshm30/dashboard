@@ -53,5 +53,19 @@ public class KPIService {
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found with Emp_ID: " + empId));
         return kpiRepo.findByEmpId(empId);
     }
+    public KPI upsert(Integer empId, String quarter, String kpiName, KPI incoming) {
+    KPI kpi = kpiRepo.findByEmpIdAndQuarterAndKpiName(empId, quarter, kpiName)
+        .orElseGet(KPI::new);
+    
+    kpi.setEmpId(empId);
+    kpi.setQuarter(quarter);
+    kpi.setKpiName(kpiName);
+    
+    kpi.setThreshold(incoming.getThreshold());
+    kpi.setTarget(incoming.getTarget());
+    kpi.setAchieved(incoming.getAchieved());
+    kpi.setWeightage(incoming.getWeightage());
 
+    return kpiRepo.save(kpi);
+  }
 }

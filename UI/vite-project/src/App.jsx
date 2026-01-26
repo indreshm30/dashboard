@@ -7,6 +7,8 @@ import SetPerformance from "./pages/SetPerformance";
 import ShowPli from "./pages/ShowPli";
 import { BrowserRouter, Routes, Route } from "react-router";
 import "./App.css";
+import ShowEmployeePli from "./pages/ShowEmployeePli";
+import ModifyPerformance from "./pages/ModifyPerformance";
 
 function App() {
   return (
@@ -22,6 +24,8 @@ function App() {
             element={<SetPerformance />}
           />
           <Route path="/show-pli/:manager_id" element={<ShowPli />} />
+          <Route path="/show-employee-pli/:manager_id/:emp_id" element={<ShowEmployeePli/>}/>
+          <Route path="/modify-performance/:manager_id" element={<ModifyPerformance/>}/>
         </Routes>
       </BrowserRouter>
     </>

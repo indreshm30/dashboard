@@ -316,6 +316,11 @@ const Dashboard = () => {
                 <Eye/>
                 Show PLI
               </button>
+              <button className="bg-yellow-500 text-white px-4 py-2 rounded-lg mb-4 cursor-pointer  flex items-center gap-2"
+              onClick={()=>navigate("/modify-performance/"+Manager_Id)}>
+                <SquarePen />
+                Modify Performance
+              </button>
             </div>
             <table className="min-w-full mt-4">
               <thead>

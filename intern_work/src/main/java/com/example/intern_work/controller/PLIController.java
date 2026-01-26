@@ -21,4 +21,12 @@ public class PLIController {
     public ResponseEntity<?> getEmpIds(@PathVariable Integer managerId){
     return ResponseEntity.ok(pliService.getEmpIds(managerId));
     }
+    @GetMapping("/existing_empIds/{managerId}")
+    public ResponseEntity<?> getExistingEmpIds(@PathVariable Integer managerId){
+    return ResponseEntity.ok(pliService.getExistingEmpIds(managerId));
+    }
+    @GetMapping("/employee/{employeeId}")
+    public ResponseEntity<?> getEmpPLI(@PathVariable Integer employeeId){
+    return ResponseEntity.ok(pliService.getEmpPLI(employeeId));
+    }
 }
