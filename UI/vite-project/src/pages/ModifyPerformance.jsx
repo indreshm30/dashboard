@@ -97,7 +97,7 @@ const ModifyPerformance = () => {
             threshold: r.threshold ?? "",
             target: r.target ?? "",
             achieved: r.achieved ?? "",
-            weightage: r.weightage ?? "",
+           weightage: (r.weightage != null) ? (r.weightage * 100) : "",
           }))
         );
       } catch (err) {
@@ -148,7 +148,7 @@ const ModifyPerformance = () => {
           threshold: Number(k.threshold),
           target: Number(k.target),
           achieved: Number(k.achieved),
-          weightage: Number(k.weightage),
+          weightage: Number(k.weightage)/100,
         };
 
         const res = await fetch(url, {

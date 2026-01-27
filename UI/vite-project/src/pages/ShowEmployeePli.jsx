@@ -9,6 +9,7 @@ const ShowEmployeePli = () => {
   const Employee_Id = Number(emp_id);
   const [empName, setempName] = useState("");
   const [pliData,setPLIData]=useState([]);
+  const[managerName,setManagerName]=useState("");
   useEffect(()=>{
   const getEmpName = async () => {
     try {
@@ -40,6 +41,35 @@ const ShowEmployeePli = () => {
     }
   };
   getEmpName();
+  const getManagerName = async () => {
+    try {
+      const response = await fetch(
+        `http://localhost:8080/api/managers/${Manager_Id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
+      );
+
+      if (!response.ok) {
+        const errText = await response.text();
+        console.error("Error response text:", errText);
+        setPliError(
+          errText || `HTTP ${response.status}: ${response.statusText}`,
+        );
+        throw new Error(
+          errText || `HTTP ${response.status}: ${response.statusText}`,
+        );
+      }
+      const data = await response.json();
+      setManagerName(data['managerName']);
+    } catch (e) {
+      console.error("Error fetching PLI:", e);
+    }
+  };
+  getManagerName();
   const getPLIData = async () =>{
     try {
       const response = await fetch(
@@ -70,7 +100,7 @@ const ShowEmployeePli = () => {
 },[]);
   return (
     <div>
-      <h1 className="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+     <h1 className="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-gray-200 px-6 py-4 flex items-center justify-between">
   <div className="flex items-center gap-3">
     <button
       onClick={() => navigate(`/show-pli/${Manager_Id}`)}
@@ -89,13 +119,26 @@ const ShowEmployeePli = () => {
     </div>
   </div>
 
-  <div className="flex items-center gap-2 text-sm">
-    <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-700">
-      Emp ID: <span className="font-semibold text-gray-900">{Employee_Id}</span>
-    </span>
-    <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-700">
-      Name: <span className="font-semibold text-gray-900">{empName}</span>
-    </span>
+  <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center">
+ 
+    <div className="flex flex-col gap-2">
+      <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-sm">
+        Emp ID: <span className="font-semibold text-gray-900">{Employee_Id}</span>
+      </span>
+      <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-sm">
+        Name: <span className="font-semibold text-gray-900">{empName}</span>
+      </span>
+    </div>
+
+  
+    <div className="flex flex-col gap-2">
+      <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100 text-sm">
+        Manager ID: <span className="font-semibold text-blue-900">{Manager_Id}</span>
+      </span>
+      <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100 text-sm">
+        Manager: <span className="font-semibold text-blue-900">{managerName || "N/A"}</span>
+      </span>
+    </div>
   </div>
 </h1>
      <table className="min-w-full border border-gray-300">
