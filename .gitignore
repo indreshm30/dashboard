@@ -1,5 +1,4 @@
 # Ignore all SQL, PDF, and ZIP files (anywhere in the repo)
-*.sql
 *.pdf
 *.zip
 
