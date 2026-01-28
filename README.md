@@ -59,6 +59,7 @@ Make sure you have the following installed:
 - **Java** (JDK 17 or compatible with your Spring Boot version)
 - **Maven**
 - **MySQL Server**
+- **MySQL Workbench** (recommended for importing/exporting dump files)
 
 ---
 
@@ -107,28 +108,58 @@ spring.datasource.username=root
 spring.datasource.password=root
 ```
 
-### Make sure the DB exists
-Create the database (if not already created):
+---
 
+## Using the Dummy Data Dump File
+
+There is a my sql dumpfile inside the dumps folder named 'Dump20260128.sql'.
+You can import it to recreate the **schema + dummy data**.
+
+### Option A) Import using MySQL Workbench (Recommended)
+
+1. Open **MySQL Workbench** and connect to your local MySQL server.
+2. Go to: **Server → Data Import**
+3. Select: **Import from Self-Contained File**
+4. Choose the dump file (e.g., `Dump20260128.sql`).
+5. Under **Default Target Schema**:
+   - If the dump includes `CREATE DATABASE` / `USE`, you can leave this empty.
+   - Otherwise, select/create `intern_work`.
+6. Click **Start Import**.
+
+After import, verify quickly:
 ```sql
-CREATE DATABASE intern_work;
+USE intern_work;
+SHOW TABLES;
+SELECT COUNT(*) FROM Employee;
 ```
 
-> If your project does not auto-create tables, ensure your schema/tables are created before running the app.
+### Option B) Import using MySQL CLI (Command Prompt)
+
+If MySQL client tools are available on PATH, run:
+
+```bash
+mysql -u root -p < Dump20260128.sql
+```
+
+If MySQL is not on PATH, run it with the full path (example for MySQL Server 8.0):
+```bat
+"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p < Dump20260128.sql
+```
 
 ---
 
 ## Running the Application (Quick Start)
 
-1. Start **MySQL** and ensure the `intern_work` database is accessible.
-2. Start the **backend**:
+1. Import the dump file (see **Using the Dummy Data Dump File** section above).
+2. Start **MySQL** and ensure the `intern_work` database is accessible.
+3. Start the **backend**:
    - `cd intern_work`
    - `mvn spring-boot:run`
-3. Start the **frontend**:
+4. Start the **frontend**:
    - `cd UI/vite-project`
    - `npm i`
    - `npm run dev`
-4. Open the Vite URL shown in the terminal (typically `http://localhost:5173`).
+5. Open the Vite URL shown in the terminal (typically `http://localhost:5173`).
 
 ---
 
@@ -137,8 +168,14 @@ CREATE DATABASE intern_work;
 ### Backend can’t connect to MySQL
 - Verify MySQL is running.
 - Confirm `spring.datasource.url`, `username`, and `password` in `application.properties`.
-- Ensure the database `intern_work` exists.
+- Ensure the database `intern_work` exists and contains tables/data (or import the dump file).
 - If your MySQL port is not `3306`, update the URL accordingly.
+
+### Import fails due to “Unknown database”
+- Re-export the dump with **Include Create Schema** enabled (Workbench export option), OR create DB manually:
+  ```sql
+  CREATE DATABASE intern_work;
+  ```
 
 ### Port already in use
 - Stop the process using the port (backend/frontend), or change the port in config.
@@ -156,7 +193,3 @@ CREATE DATABASE intern_work;
 ## Notes
 - The system is currently configured for local development with dummy data and local MySQL.
 - Login credentials provided above are meant for demo/testing only.
-
-
-
-
