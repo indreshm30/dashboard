@@ -294,10 +294,13 @@ const Dashboard = () => {
         {isManageRevenue && (
           <div>
             <div className="flex gap-4 mt-4">
-              <button className="bg-blue-500 text-white px-4 py-2 rounded-lg mb-4 cursor-pointer flex items-center gap-2">
+             
+              <button className="bg-blue-500 text-white px-4 py-2 rounded-lg mb-4 cursor-pointer flex items-center gap-2"
+               onClick={()=>navigate("/add-revenue/"+Manager_Id)}>
                 <Plus />
                 Add Revenue
               </button>
+           
               <button className="bg-yellow-500 text-white px-4 py-2 rounded-lg mb-4 cursor-pointer flex items-center gap-2">
                 <Upload />
                 Upload Review
