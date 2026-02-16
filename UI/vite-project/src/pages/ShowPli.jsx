@@ -21,7 +21,7 @@ const ShowPli = () => {
       try {
         console.log("Fetching PLI for Manager ID:", Manager_Id);
         const response = await fetch(
-          `http://localhost:8080/api/pli/${Manager_Id}`,
+          `http://localhost:8081/api/pli/${Manager_Id}`,
           {
             method: "GET",
             headers: {
@@ -166,3 +166,4 @@ const ShowPli = () => {
 };
 
 export default ShowPli;
+

@@ -42,4 +42,16 @@ public class EmployeeController {
     List<Employee> saved = service.createEmployees(employees);
     return ResponseEntity.ok(saved);
   }
+
+  @PutMapping("/{id}")
+  public ResponseEntity<Employee> update(@PathVariable Integer id, @RequestBody Employee e) {
+    Employee updated = service.update(id, e);
+    return ResponseEntity.ok(updated);
+  }
+
+  @DeleteMapping("/{id}")
+  public ResponseEntity<Void> delete(@PathVariable Integer id) {
+    service.delete(id);
+    return ResponseEntity.noContent().build();
+  }
 }

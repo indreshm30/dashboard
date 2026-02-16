@@ -46,7 +46,7 @@ const Dashboard = () => {
     async function fetchEmployeeData() {
       try {
         const response = await fetch(
-          `http://localhost:8080/api/managers/employee/${Manager_Id}`,
+          `http://localhost:8081/api/managers/employee/${Manager_Id}`,
         );
         if (!response.ok) {
           throw new Error(response.statusText);
@@ -64,7 +64,7 @@ const Dashboard = () => {
     async function fetchManagerData() {
       try {
         const response = await fetch(
-          "http://localhost:8080/api/managers/" + Manager_Id,
+          "http://localhost:8081/api/managers/" + Manager_Id,
         );
         if (!response.ok) {
           throw new Error(response.statusText);
@@ -80,7 +80,7 @@ const Dashboard = () => {
     fetchManagerData();
     async function fetchDepartmentData() {
       try {
-        const response = await fetch("http://localhost:8080/api/departments");
+        const response = await fetch("http://localhost:8081/api/departments");
         if (!response.ok) {
           throw new Error(response.statusText);
         } else {
@@ -95,7 +95,7 @@ const Dashboard = () => {
     async function fetchRevenueData() {
       try {
         const response = await fetch(
-          "http://localhost:8080/api/revenue/" + Manager_Id,
+          "http://localhost:8081/api/revenue/" + Manager_Id,
         );
         if (!response.ok) {
           throw new Error(response.statusText);
@@ -120,7 +120,7 @@ const Dashboard = () => {
     async function fetchRevenueDeptData() {
       try {
         const response = await fetch(
-          "http://localhost:8080/api/revenue/department",
+          "http://localhost:8081/api/revenue/department",
         );
         if (!response.ok) {
           throw new Error(response.statusText);
@@ -137,7 +137,7 @@ const Dashboard = () => {
     async function fetchRevenueMonthData() {
       try {
         const response = await fetch(
-          "http://localhost:8080/api/revenue/by-month",
+          "http://localhost:8081/api/revenue/by-month",
         );
         if (!response.ok) {
           throw new Error(response.statusText);
@@ -409,3 +409,4 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
+

@@ -27,7 +27,7 @@ const ModifyPerformance = () => {
       setLoadingEmpIds(true);
       try {
         const response = await fetch(
-          `http://localhost:8080/api/pli/existing_empIds/${Manager_Id}`,
+          `http://localhost:8081/api/pli/existing_empIds/${Manager_Id}`,
           {
             method: "GET",
             headers: { "Content-Type": "application/json" },
@@ -69,7 +69,7 @@ const ModifyPerformance = () => {
       try {
       
         const response = await fetch(
-          `http://localhost:8080/api/kpis/employee/${empId}`,
+          `http://localhost:8081/api/kpis/employee/${empId}`,
           {
             method: "GET",
             headers: { "Content-Type": "application/json" },
@@ -139,7 +139,7 @@ const ModifyPerformance = () => {
         
         const encodedName = encodeURIComponent(k.kpiName);
 
-        const url = `http://localhost:8080/api/kpis/emp/${Number(
+        const url = `http://localhost:8081/api/kpis/emp/${Number(
           empId
         )}/quarter/${encodeURIComponent(quarter)}/name/${encodedName}`;
 
@@ -362,3 +362,4 @@ const ModifyPerformance = () => {
 };
 
 export default ModifyPerformance;
+

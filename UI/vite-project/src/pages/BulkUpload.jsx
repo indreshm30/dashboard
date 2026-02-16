@@ -104,7 +104,7 @@ const BulkUpload = () => {
   async function uploadData() {
     console.log("sending data:", data);
     try {
-      const response = await fetch("http://localhost:8080/api/employees/bulk", {
+      const response = await fetch("http://localhost:8081/api/employees/bulk", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -383,3 +383,4 @@ const BulkUpload = () => {
 };
 
 export default BulkUpload;
+

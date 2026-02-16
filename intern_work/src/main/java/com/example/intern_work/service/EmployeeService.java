@@ -80,4 +80,53 @@ public class EmployeeService {
 
     return employeeRepo.save(e);
   }
+
+  public Employee update(Integer id, Employee e) {
+    Employee existing = employeeRepo.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Employee not found: " + id));
+
+    // Update only if provided
+    if (e.getEmpName() != null) existing.setEmpName(e.getEmpName());
+    if (e.getGrade() != null) existing.setGrade(e.getGrade());
+    if (e.getEmploymentType() != null) existing.setEmploymentType(e.getEmploymentType());
+    if (e.getBaseCtc() != null) existing.setBaseCtc(e.getBaseCtc());
+    if (e.getFixedPay() != null) existing.setFixedPay(e.getFixedPay());
+    if (e.getVariablePay() != null) existing.setVariablePay(e.getVariablePay());
+    if (e.getEmpStatus() != null) existing.setEmpStatus(e.getEmpStatus());
+    if (e.getEmail() != null) existing.setEmail(e.getEmail());
+    if (e.getPhone() != null) existing.setPhone(e.getPhone());
+    if (e.getLocation() != null) existing.setLocation(e.getLocation());
+
+    // Update foreign keys if provided
+    if (e.getDepartment() != null && e.getDepartment().getDeptId() != null) {
+      Department dept = departmentRepo.findById(e.getDepartment().getDeptId())
+          .orElseThrow(() -> new ResourceNotFoundException("Department not found: " + e.getDepartment().getDeptId()));
+      existing.setDepartment(dept);
+    }
+
+    if (e.getProject() != null && e.getProject().getProjectId() != null) {
+      Project proj = projectRepo.findById(e.getProject().getProjectId())
+          .orElseThrow(() -> new ResourceNotFoundException("Project not found: " + e.getProject().getProjectId()));
+      existing.setProject(proj);
+    }
+
+    if (e.getManager() != null && e.getManager().getManagerId() != null) {
+      Manager mgr = managerRepo.findById(e.getManager().getManagerId())
+          .orElseThrow(() -> new ResourceNotFoundException("Manager not found: " + e.getManager().getManagerId()));
+      existing.setManager(mgr);
+    }
+
+    if (e.getChangedBy() != null) existing.setChangedBy(e.getChangedBy());
+    existing.setLastUpdatedDate(java.time.LocalDate.now());
+
+    return employeeRepo.save(existing);
+  }
+
+  public void delete(Integer id) {
+    if (!employeeRepo.existsById(id)) {
+      throw new ResourceNotFoundException("Employee not found: " + id);
+    }
+    employeeRepo.deleteById(id);
+  }
 }
+

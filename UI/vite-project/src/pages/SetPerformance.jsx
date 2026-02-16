@@ -54,7 +54,7 @@ const SetPerformance = () => {
     console.log("Sending payload:", payload);
 
     try {
-      const res = await fetch("http://localhost:8080/api/kpis/bulk", {
+      const res = await fetch("http://localhost:8081/api/kpis/bulk", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -83,7 +83,7 @@ const SetPerformance = () => {
       try {
         // console.log("Fetching EmpIds for Manager ID:", Manager_Id);
         const response = await fetch(
-          `http://localhost:8080/api/pli/empIds/${Manager_Id}`,
+          `http://localhost:8081/api/pli/empIds/${Manager_Id}`,
           {
             method: "GET",
             headers: {
@@ -310,3 +310,4 @@ const SetPerformance = () => {
 };
 
 export default SetPerformance;
+

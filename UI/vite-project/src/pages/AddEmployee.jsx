@@ -39,7 +39,7 @@ const AddEmployee = () => {
 
     console.log("sending payload:", payload);
     try {
-      const response = await fetch("http://localhost:8080/api/employees", {
+      const response = await fetch("http://localhost:8081/api/employees", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -131,3 +131,4 @@ const AddEmployee = () => {
 }
 
 export default AddEmployee
+

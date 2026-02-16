@@ -33,7 +33,7 @@ const AddRevenue = () => {
 
     console.log("sending payload:", payload);
     try {
-      const response = await fetch("http://localhost:8080/api/revenue", {
+      const response = await fetch("http://localhost:8081/api/revenue", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -110,3 +110,4 @@ const AddRevenue = () => {
 }
 
 export default AddRevenue
+

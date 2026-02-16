@@ -14,7 +14,7 @@ const ShowEmployeePli = () => {
   const getEmpName = async () => {
     try {
       const response = await fetch(
-        `http://localhost:8080/api/employees/name/${Employee_Id}`,
+        `http://localhost:8081/api/employees/name/${Employee_Id}`,
         {
           method: "GET",
           headers: {
@@ -44,7 +44,7 @@ const ShowEmployeePli = () => {
   const getManagerName = async () => {
     try {
       const response = await fetch(
-        `http://localhost:8080/api/managers/${Manager_Id}`,
+        `http://localhost:8081/api/managers/${Manager_Id}`,
         {
           method: "GET",
           headers: {
@@ -73,7 +73,7 @@ const ShowEmployeePli = () => {
   const getPLIData = async () =>{
     try {
       const response = await fetch(
-        `http://localhost:8080/api/pli/employee/${Employee_Id}`,
+        `http://localhost:8081/api/pli/employee/${Employee_Id}`,
         {
           method: "GET",
           headers: {
@@ -185,3 +185,4 @@ const ShowEmployeePli = () => {
 };
 
 export default ShowEmployeePli;
+
